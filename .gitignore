@@ -1,0 +1,11 @@
+output/
+data/
+__pycache__/
+*.pyc
+*.egg-info/
+.eggs/
+*.pth
+.env
+zone0_analysis_result.png
+.vscode/
+.idea/

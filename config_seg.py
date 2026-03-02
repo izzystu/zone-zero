@@ -1,0 +1,124 @@
+"""
+Configuration for DroneDeploy semantic segmentation pipeline.
+
+Dataset: DroneDeploy Medium (55 scenes, 10 cm/pixel)
+Architecture: U-Net with ResNet34 encoder (ImageNet pretrained)
+"""
+
+import os
+
+# --- Paths ---
+_PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+DATASET_DIR = os.environ.get("ZONE0_DATASET_DIR", os.path.join(_PROJECT_ROOT, "data"))
+OUTPUT_DIR = os.environ.get("ZONE0_OUTPUT_DIR", os.path.join(_PROJECT_ROOT, "output"))
+CHIP_DIR = os.path.join(OUTPUT_DIR, "chips")
+CHECKPOINT_DIR = os.path.join(OUTPUT_DIR, "checkpoints")
+
+# --- DroneDeploy class definitions ---
+# Order matters — index position is the class ID used in training
+CLASS_NAMES = ["BUILDING", "CLUTTER", "VEGETATION", "WATER", "GROUND", "CAR", "IGNORE"]
+NUM_CLASSES = 7  # including IGNORE
+IGNORE_INDEX = 6  # index of IGNORE class in CrossEntropyLoss
+
+# RGB colors from DroneDeploy label PNGs
+CLASS_COLORS = {
+    "BUILDING":   (230,  25,  75),
+    "CLUTTER":    (145,  30, 180),
+    "VEGETATION": ( 60, 180,  75),
+    "WATER":      (245, 130,  48),
+    "GROUND":     (255, 255, 255),
+    "CAR":        (  0, 130, 200),
+    "IGNORE":     (255,   0, 255),
+}
+
+# Lookup array: CLASS_COLORS_ARRAY[class_index] = (R, G, B)
+CLASS_COLORS_ARRAY = [CLASS_COLORS[name] for name in CLASS_NAMES]
+
+# --- Chipping parameters ---
+CHIP_SIZE = 512
+CHIP_STRIDE = 384  # 128px overlap for more training data
+IGNORE_THRESHOLD = 0.50  # skip chips with >50% IGNORE pixels
+
+# --- Training parameters ---
+BATCH_SIZE = 4
+LEARNING_RATE = 1e-4
+EPOCHS = 20
+NUM_WORKERS = 2  # dataloader workers
+
+# --- Model ---
+ENCODER_NAME = "resnet34"
+ENCODER_WEIGHTS = "imagenet"
+
+# --- ImageNet normalization (used by pretrained encoder) ---
+IMAGENET_MEAN = (0.485, 0.456, 0.406)
+IMAGENET_STD = (0.229, 0.224, 0.225)
+
+# --- Scene splits ---
+# 40 train / 8 val / 7 test
+# Note: 1d4fbe33f3 (residential) moved to test; ec09336a6f moved to train to compensate.
+TRAIN_SCENES = [
+    "107f24d6e9_F1BE1D4184INSPIRE",
+    "11cdce7802_B6A62F8BE0INSPIRE",
+    "12fa5e614f_53197F206FOPENPIPELINE",
+    "130a76ebe1_68B40B480AOPENPIPELINE",
+    "1476907971_CHADGRISMOPENPIPELINE",
+    "1553541487_APIGENERATED",
+    "1553541585_APIGENERATED",
+    "1553627230_APIGENERATED",
+    "15efe45820_D95DF0B1F4INSPIRE",
+    "1726eb08ef_60693DB04DINSPIRE",
+    "1d056881e8_29FEA32BC7INSPIRE",
+    "1df70e7340_4413A67E91INSPIRE",
+    "2552eb56dd_2AABB46C86OPENPIPELINE",
+    "25f1c24f30_EB81FE6E2BOPENPIPELINE",
+    "2ef3a4994a_0CCD105428INSPIRE",
+    "2ef883f08d_F317F9C1DFOPENPIPELINE",
+    "34fbf7c2bd_E8AD935CEDINSPIRE",
+    "3502e187b2_23071E4605OPENPIPELINE",
+    "39e77bedd0_729FB913CDOPENPIPELINE",
+    "420d6b69b8_84B52814D2OPENPIPELINE",
+    "520947aa07_8FCB044F58OPENPIPELINE",
+    "551063e3c5_8FCB044F58INSPIRE",
+    "57426ebe1e_84B52814D2OPENPIPELINE",
+    "5fa39d6378_DB9FF730D9OPENPIPELINE",
+    "6f93b9026b_F1BFB8B17DOPENPIPELINE",
+    "7008b80b00_FF24A4975DINSPIRE",
+    "74d7796531_EB81FE6E2BOPENPIPELINE",
+    "7c719dfcc0_310490364FINSPIRE",
+    "84410645db_8D20F02042OPENPIPELINE",
+    "8710b98ea0_06E6522D6DINSPIRE",
+    "888432f840_80E7FD39EBINSPIRE",
+    "9170479165_625EDFBAB6OPENPIPELINE",
+    "a1af86939f_F1BE1D4184OPENPIPELINE",
+    "b61673f780_4413A67E91INSPIRE",
+    "b705d0cc9c_E5F5E0E316OPENPIPELINE",
+    "b771104de5_7E02A41EBEOPENPIPELINE",
+    "c2e8370ca3_3340CAC7AEOPENPIPELINE",
+    "c37dbfae2f_84B52814D2OPENPIPELINE",
+    "c644f91210_27E21B7F30OPENPIPELINE",
+    "ec09336a6f_06BA0AF311OPENPIPELINE",
+]
+
+VAL_SCENES = [
+    "c6d131e346_536DE05ED2OPENPIPELINE",
+    "c8a7031e5f_32156F5DC2INSPIRE",
+    "cc4b443c7d_A9CBEF2C97INSPIRE",
+    "d06b2c67d2_2A62B67B52OPENPIPELINE",
+    "d9161f7e18_C05BA1BC72OPENPIPELINE",
+    "dabec5e872_E8AD935CEDINSPIRE",
+    "e87da4ebdb_29FEA32BC7INSPIRE",
+    "ebffe540d0_7BA042D858OPENPIPELINE",
+]
+
+TEST_SCENES = [
+    "1d4fbe33f3_F1BE1D4184INSPIRE",
+    "f0747ed88d_E74C0DD8FDOPENPIPELINE",
+    "f4dd768188_NOLANOPENPIPELINE",
+    "f56b6b2232_2A62B67B52OPENPIPELINE",
+    "f971256246_MIKEINSPIRE",
+    "f9f43e5144_1DB9E6F68BINSPIRE",
+    "fc5837dcf8_7CD52BE09EINSPIRE",
+]
+
+# --- Pixel resolution (for zone0 analysis) ---
+PIXEL_SIZE_CM = 10
