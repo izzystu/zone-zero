@@ -9,3 +9,4 @@ __pycache__/
 zone0_analysis_result.png
 .vscode/
 .idea/
+.claude/settings.local.json
